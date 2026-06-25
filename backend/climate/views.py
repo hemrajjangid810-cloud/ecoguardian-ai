@@ -20,6 +20,41 @@ model = genai.GenerativeModel(
     "gemini-2.5-flash"
 )
 
+PREDICTION_FIELDS = [
+    'temperature',
+    'humidity',
+    'rainfall',
+    'wind_speed',
+    'water_level',
+]
+
+
+def parse_prediction_data(data):
+    parsed = {}
+    missing_fields = []
+    invalid_fields = []
+
+    for field in PREDICTION_FIELDS:
+        value = data.get(field)
+
+        if value in (None, ""):
+            missing_fields.append(field)
+            continue
+
+        try:
+            parsed[field] = float(value)
+        except (TypeError, ValueError):
+            invalid_fields.append(field)
+
+    if missing_fields or invalid_fields:
+        return None, {
+            "error": "Invalid prediction input",
+            "missing_fields": missing_fields,
+            "invalid_fields": invalid_fields,
+        }
+
+    return parsed, None
+
 # import google.generativeai as genai
 # from django.conf import settings
 
@@ -58,7 +93,10 @@ def prediction_history(request):
 @api_view(['POST'])
 def predict_climate_risk(request):
 
-    data = request.data
+    data, error = parse_prediction_data(request.data)
+
+    if error:
+        return Response(error, status=400)
 
     risk = predict_risk(data)
 
@@ -132,6 +170,16 @@ def sustainability_chat(request):
 
     try:
         question = request.data.get("question")
+
+        if not question:
+            return Response({
+                "answer": "Please enter a question."
+            }, status=400)
+
+        if not settings.GEMINI_API_KEY:
+            return Response({
+                "answer": "Gemini API key is not configured on the server."
+            }, status=503)
 
         prompt = f"""
         You are EcoGuardian AI.
@@ -256,7 +304,12 @@ def analyze_pdf(request):
             "error": "No file uploaded"
         })
 
-    reader = PdfReader(pdf_file)
+    try:
+        reader = PdfReader(pdf_file)
+    except Exception:
+        return Response({
+            "error": "Could not read the uploaded PDF"
+        }, status=400)
 
     text = ""
 
@@ -297,13 +350,18 @@ def analyze_pdf(request):
 @api_view(['POST'])
 def calculate_impact(request):
 
-    electricity = float(
-        request.data.get("electricity", 0)
-    )
+    try:
+        electricity = float(
+            request.data.get("electricity") or 0
+        )
 
-    water = float(
-        request.data.get("water", 0)
-    )
+        water = float(
+            request.data.get("water") or 0
+        )
+    except (TypeError, ValueError):
+        return Response({
+            "error": "Electricity and water must be numbers"
+        }, status=400)
 
     transport = request.data.get(
         "transport",
@@ -345,11 +403,15 @@ def weather_data(request):
 
     url = f"https://wttr.in/{city}?format=j1"
 
-    response = requests.get(url)
-
-    data = response.json()
-
-    current = data["current_condition"][0]
+    try:
+        response = requests.get(url, timeout=10)
+        response.raise_for_status()
+        data = response.json()
+        current = data["current_condition"][0]
+    except (requests.RequestException, ValueError, KeyError, IndexError):
+        return Response({
+            "error": "Weather service is currently unavailable"
+        }, status=503)
 
     return Response({
         "city": city,
