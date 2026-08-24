@@ -13,6 +13,9 @@ https://docs.djangoproject.com/en/6.0/ref/settings/
 from pathlib import Path
 import os
 
+from dotenv import load_dotenv
+load_dotenv()
+
 GEMINI_API_KEY = os.getenv("GEMINI_API_KEY", "")
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
@@ -46,22 +49,22 @@ INSTALLED_APPS = [
     'django.contrib.sessions',
     'django.contrib.messages',
     'django.contrib.staticfiles',
-     'rest_framework',
+    'rest_framework',
     'corsheaders',
-
     'climate',
-
 ]
+
 CORS_ALLOWED_ORIGINS = [
-    origin.strip()
-    for origin in os.getenv(
-        "CORS_ALLOWED_ORIGINS",
-        "http://localhost:5173,http://localhost:3000,https://ecoguardianagent.vercel.app"
-    ).split(",")
-    if origin.strip()
+    'http://127.0.0.1:5173',
+    'http://localhost:5173',
+    'http://localhost:3000',
 ]
 
-CORS_ALLOW_ALL_ORIGINS = DEBUG and not CORS_ALLOWED_ORIGINS
+CORS_ALLOW_ALL_ORIGINS = True
+CSRF_TRUSTED_ORIGINS = [
+    'http://127.0.0.1:5173',
+    'http://localhost:5173',
+]
 
 MIDDLEWARE = [
     'corsheaders.middleware.CorsMiddleware',
