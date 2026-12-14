@@ -86,38 +86,92 @@ def prediction_history(request):
     return Response(serializer.data)
 
 
-# ==========================
-# Climate Risk Prediction API
-# ==========================
+
+
+
+
+
+
+
+
+
+import logging
+
+logger = logging.getLogger(__name__)
+
+
 @api_view(['POST'])
 def predict_climate_risk(request):
-
     data, error = parse_prediction_data(request.data)
 
     if error:
         return Response(error, status=400)
 
-    risk = predict_risk(data)
+    try:
+        risk = str(predict_risk(data))
 
-    ClimatePrediction.objects.create(
-        temperature=data['temperature'],
-        humidity=data['humidity'],
-        rainfall=data['rainfall'],
-        wind_speed=data['wind_speed'],
-        water_level=data['water_level'],
-        risk_level=risk
-    )
+        ClimatePrediction.objects.create(
+            temperature=data['temperature'],
+            humidity=data['humidity'],
+            rainfall=data['rainfall'],
+            wind_speed=data['wind_speed'],
+            water_level=data['water_level'],
+            risk_level=risk
+        )
 
-    recommendations = {
-        "High": "Store water, monitor alerts, prepare emergency kits.",
-        "Medium": "Stay updated with weather forecasts.",
-        "Low": "Normal conditions. Continue monitoring."
-    }
+        recommendations = {
+            "High": "Store water, monitor alerts, prepare emergency kits.",
+            "Medium": "Stay updated with weather forecasts.",
+            "Low": "Normal conditions. Continue monitoring."
+        }
 
-    return Response({
-        "risk": risk,
-        "recommendation": recommendations.get(risk)
-    })
+        return Response({
+            "risk": risk,
+            "recommendation": recommendations.get(
+                risk, "Continue monitoring weather conditions."
+            )
+        })
+
+    except Exception:
+        logger.exception("Climate risk prediction failed")
+        return Response({
+            "error": "Climate risk prediction failed. Check server logs."
+        }, status=500)
+
+
+
+# ==========================
+# Climate Risk Prediction API
+# ==========================
+# @api_view(['POST'])
+# def predict_climate_risk(request):
+
+#     data, error = parse_prediction_data(request.data)
+
+#     if error:
+#         return Response(error, status=400)
+
+#     risk = predict_risk(data)
+
+#     ClimatePrediction.objects.create(
+#         temperature=data['temperature'],
+#         humidity=data['humidity'],
+#         rainfall=data['rainfall'],
+#         wind_speed=data['wind_speed'],
+#         water_level=data['water_level'],
+#         risk_level=risk
+#     )
+
+#     recommendations = {
+#         "High": "Store water, monitor alerts, prepare emergency kits.",
+#         "Medium": "Stay updated with weather forecasts.",
+#         "Low": "Normal conditions. Continue monitoring."
+#     }
+
+#     return Response({
+#         "risk": risk,
+#         "recommendation": recommendations.get(risk)
+#     })
 
 
 # ==========================

@@ -29,7 +29,7 @@ function ImpactCalculator() {
       setError(
         requestError.response?.data?.error ||
           (status === 404
-            ? "Impact API not found. Restart Django from the backend folder."
+            ? "Impact API endpoint not found. Check that the backend URL includes /api/."
             : status
               ? `Impact calculation failed (HTTP ${status}).`
               : "Cannot connect to the backend. Make sure Django is running.")
