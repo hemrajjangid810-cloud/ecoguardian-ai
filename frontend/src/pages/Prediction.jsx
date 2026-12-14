@@ -6,7 +6,8 @@ import Navbar from "../components/Navbar";
 function Prediction() {
   const [risk, setRisk] = useState("");
   const [recommendation, setRecommendation] = useState("");
-
+  const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
 
   const [formData, setFormData] = useState({
     temperature: "",
@@ -25,11 +26,26 @@ function Prediction() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    setError("");
+    setLoading(true);
 
-    const res = await API.post("predict-risk/", formData);
-
-    setRisk(res.data.risk);
-setRecommendation(res.data.recommendation);
+    try {
+      const res = await API.post("predict-risk/", formData);
+      setRisk(res.data.risk);
+      setRecommendation(res.data.recommendation);
+    } catch (requestError) {
+      const status = requestError.response?.status;
+      setError(
+        requestError.response?.data?.error ||
+          (status === 404
+            ? "Risk API not found. Restart Django from the backend folder."
+            : status
+              ? `Risk prediction failed (HTTP ${status}).`
+              : "Cannot connect to the backend. Make sure Django is running.")
+      );
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -45,6 +61,9 @@ setRecommendation(res.data.recommendation);
         <form onSubmit={handleSubmit} className="space-y-4">
 
           <input
+            type="number"
+            step="any"
+            required
             name="temperature"
             placeholder="Temperature"
             className="w-full p-3 rounded-lg bg-slate-800 text-white"
@@ -52,6 +71,9 @@ setRecommendation(res.data.recommendation);
           />
 
           <input
+            type="number"
+            step="any"
+            required
             name="humidity"
             placeholder="Humidity"
             className="w-full p-3 rounded-lg bg-slate-800 text-white"
@@ -59,6 +81,9 @@ setRecommendation(res.data.recommendation);
           />
 
           <input
+            type="number"
+            step="any"
+            required
             name="rainfall"
             placeholder="Rainfall"
             className="w-full p-3 rounded-lg bg-slate-800 text-white"
@@ -66,6 +91,9 @@ setRecommendation(res.data.recommendation);
           />
 
           <input
+            type="number"
+            step="any"
+            required
             name="wind_speed"
             placeholder="Wind Speed"
             className="w-full p-3 rounded-lg bg-slate-800 text-white"
@@ -73,6 +101,9 @@ setRecommendation(res.data.recommendation);
           />
 
           <input
+            type="number"
+            step="any"
+            required
             name="water_level"
             placeholder="Water Level"
             className="w-full p-3 rounded-lg bg-slate-800 text-white"
@@ -81,12 +112,19 @@ setRecommendation(res.data.recommendation);
 
           <button
             type="submit"
+            disabled={loading}
             className="w-full bg-green-600 hover:bg-green-700 text-white p-3 rounded-lg"
           >
-            Predict Risk
+            {loading ? "Predicting..." : "Predict Risk"}
           </button>
 
         </form>
+
+        {error && (
+          <p role="alert" className="mt-4 text-center text-red-300">
+            {error}
+          </p>
+        )}
 
         {risk && (
   <div className="mt-6 text-center">

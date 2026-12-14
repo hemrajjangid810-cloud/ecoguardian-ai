@@ -19,19 +19,9 @@ function App() {
         <Route path="/dashboard" element={<Dashboard />} />
 
         <Route path="/chatbot" element={<Chatbot />} />
-        <Route
-  path="/pdf-analyzer"
-  element={<PdfAnalyzer />}
-/>
-<Route
-  path="/impact-calculator"
-  element={<ImpactCalculator />}
-/>
-<Route
-  path="/weather"
-  element={<Weather />}
-/>
-
+        <Route path="/pdf-analyzer" element={<PdfAnalyzer />} />
+        <Route path="/impact-calculator" element={<ImpactCalculator />} />
+        <Route path="/weather" element={<Weather />} />
       </Routes>
     </BrowserRouter>
   );

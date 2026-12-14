@@ -43,21 +43,21 @@ function Chatbot() {
       setQuestion("");
 
     } catch (error) {
-  console.log("Full Error:", error);
+      const message =
+        error.response?.data?.answer ||
+        error.response?.data?.error ||
+        (error.response
+          ? `The API request failed (HTTP ${error.response.status}).`
+          : "Cannot reach the API server. Check that the backend is running.");
 
-  if (error.response) {
-    console.log("Response Data:", error.response.data);
-    console.log("Status:", error.response.status);
-  }
-
-  setMessages((prev) => [
-    ...prev,
-    {
-      type: "bot",
-      text: "⚠️ Something went wrong. Please try again."
-    }
-  ]);
-}finally {
+      setMessages((prev) => [
+        ...prev,
+        {
+          type: "bot",
+          text: message,
+        },
+      ]);
+    } finally {
       setLoading(false);
     }
   };

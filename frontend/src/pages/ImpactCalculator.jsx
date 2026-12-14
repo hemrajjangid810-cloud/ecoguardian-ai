@@ -9,19 +9,34 @@ function ImpactCalculator() {
   const [transport, setTransport] = useState("public");
 
   const [result, setResult] = useState(null);
+  const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
 
-  const calculate = async () => {
+  const calculate = async (e) => {
+    e.preventDefault();
+    setError("");
+    setLoading(true);
 
-    const res = await API.post(
-      "impact-calculator/",
-      {
+    try {
+      const res = await API.post("impact-calculator/", {
         electricity,
         water,
-        transport
-      }
-    );
-
-    setResult(res.data);
+        transport,
+      });
+      setResult(res.data);
+    } catch (requestError) {
+      const status = requestError.response?.status;
+      setError(
+        requestError.response?.data?.error ||
+          (status === 404
+            ? "Impact API not found. Restart Django from the backend folder."
+            : status
+              ? `Impact calculation failed (HTTP ${status}).`
+              : "Cannot connect to the backend. Make sure Django is running.")
+      );
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -33,49 +48,48 @@ function ImpactCalculator() {
           🌍 Sustainability Impact Calculator
         </h1>
 
-        <input
-          type="number"
-          placeholder="Electricity Usage (kWh)"
-          className="w-full p-3 rounded-lg bg-slate-800 text-white"
-          onChange={(e) =>
-            setElectricity(e.target.value)
-          }
-        />
+        <form onSubmit={calculate}>
+          <input
+            type="number"
+            min="0"
+            step="any"
+            placeholder="Electricity Usage (kWh)"
+            className="w-full p-3 rounded-lg bg-slate-800 text-white"
+            onChange={(e) => setElectricity(e.target.value)}
+          />
 
-        <input
-          type="number"
-          placeholder="Water Usage (Liters)"
-          className="w-full p-3 rounded-lg bg-slate-800 text-white mt-4"
-          onChange={(e) =>
-            setWater(e.target.value)
-          }
-        />
+          <input
+            type="number"
+            min="0"
+            step="any"
+            placeholder="Water Usage (Liters)"
+            className="w-full p-3 rounded-lg bg-slate-800 text-white mt-4"
+            onChange={(e) => setWater(e.target.value)}
+          />
 
-        <select
-          className="w-full p-3 rounded-lg bg-slate-800 text-white mt-4"
-          onChange={(e) =>
-            setTransport(e.target.value)
-          }
-        >
-          <option value="public">
-            Public Transport
-          </option>
+          <select
+            className="w-full p-3 rounded-lg bg-slate-800 text-white mt-4"
+            onChange={(e) => setTransport(e.target.value)}
+          >
+            <option value="public">Public Transport</option>
+            <option value="bike">Bike</option>
+            <option value="car">Car</option>
+          </select>
 
-          <option value="bike">
-            Bike
-          </option>
+          <button
+            type="submit"
+            disabled={loading}
+            className="bg-green-600 px-5 py-3 rounded-lg text-white w-full mt-4 disabled:opacity-60"
+          >
+            {loading ? "Calculating..." : "Calculate Impact"}
+          </button>
+        </form>
 
-          <option value="car">
-            Car
-          </option>
-        </select>
-
-        <button
-          onClick={calculate}
-          className="bg-green-600 px-5 py-3 rounded-lg text-white w-full mt-4"
-        >
-          Calculate Impact
-        </button>
+        {error && (
+          <p role="alert" className="mt-4 text-center text-red-300">
+            {error}
+          </p>
+        )}
 
         {result && (
 

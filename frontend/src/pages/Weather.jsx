@@ -81,17 +81,13 @@ function Weather() {
   const [weather, setWeather] = useState(null);
 
   useEffect(() => {
+    const fetchWeather = async () => {
+      const res = await API.get("weather/?city=Jaipur");
+      setWeather(res.data);
+    };
+
     fetchWeather();
   }, []);
-
-  const fetchWeather = async () => {
-
-    const res = await API.get(
-      "weather/?city=Jaipur"
-    );
-
-    setWeather(res.data);
-  };
 
   return (
     <div className="min-h-screen bg-slate-950 flex justify-center items-center bg-[url(/img/green11.png)]">

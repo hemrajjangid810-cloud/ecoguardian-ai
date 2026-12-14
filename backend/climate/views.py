@@ -36,7 +36,6 @@ def parse_prediction_data(data):
 
     for field in PREDICTION_FIELDS:
         value = data.get(field)
-
         if value in (None, ""):
             missing_fields.append(field)
             continue
