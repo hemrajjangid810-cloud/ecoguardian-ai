@@ -61,11 +61,11 @@ INSTALLED_APPS = [
 # ]
 
 CORS_ALLOWED_ORIGINS = [
-    "https://ecoguardian-ai-eight.vercel.app/",
+    "https://ecoguardian-ai-eight.vercel.app",
 ]
 
 CSRF_TRUSTED_ORIGINS = [
-    "https://ecoguardian-ai-eight.vercel.app/",
+    "https://ecoguardian-ai-eight.vercel.app",
 ]
 
 CORS_ALLOW_ALL_ORIGINS = True
