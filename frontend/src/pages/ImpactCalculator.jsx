@@ -18,11 +18,12 @@ function ImpactCalculator() {
     setLoading(true);
 
     try {
-      const res = await API.post("impact-calculator/", {
+      const payload = {
         electricity,
         water,
         transport,
-      });
+      };
+      const res = await API.post("impact-calculator/", payload);
       setResult(res.data);
     } catch (requestError) {
       const status = requestError.response?.status;
